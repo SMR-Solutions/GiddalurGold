@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   getPublicShopItem,
   getSeededShopItemFromCache,
@@ -29,10 +29,15 @@ export function PublicItemDetailView({
     () => getSeededShopItemFromCache(slug, itemId) === null
   );
   const [error, setError] = useState<string | null>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [loadedIndices, setLoadedIndices] = useState<number[]>([0]);
+  const [gallery, setGallery] = useState<{
+    activeIdx: number;
+    loadedIndices: number[];
+  }>({ activeIdx: 0, loadedIndices: [0] });
+  const { activeIdx, loadedIndices } = gallery;
   const [isPaused, setIsPaused] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
 
   const [shareOpen, setShareOpen] = useState(false);
   const [othersExpanded, setOthersExpanded] = useState(false);
@@ -74,16 +79,18 @@ export function PublicItemDetailView({
 
   const imageCount = data?.item.images.length ?? 0;
 
-  // Fetch additional gallery images only when swiped/clicked
+  // Advance active slide and lazily unlock gallery images when auto-playing
   useEffect(() => {
     if (imageCount <= 1 || isPaused || previewOpen) return;
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => {
-        const next = (prev + 1) % imageCount;
-        setLoadedIndices((list) =>
-          list.includes(next) ? list : [...list, next]
-        );
-        return next;
+      setGallery((prev) => {
+        const next = (prev.activeIdx + 1) % imageCount;
+        return {
+          activeIdx: next,
+          loadedIndices: prev.loadedIndices.includes(next)
+            ? prev.loadedIndices
+            : [...prev.loadedIndices, next],
+        };
       });
     }, 3500);
     return () => window.clearInterval(timer);
@@ -102,8 +109,12 @@ export function PublicItemDetailView({
   }, [shareOpen, previewOpen]);
 
   const selectGalleryImage = (idx: number) => {
-    setLoadedIndices((list) => (list.includes(idx) ? list : [...list, idx]));
-    setActiveIdx(idx);
+    setGallery((prev) => ({
+      activeIdx: idx,
+      loadedIndices: prev.loadedIndices.includes(idx)
+        ? prev.loadedIndices
+        : [...prev.loadedIndices, idx],
+    }));
   };
 
   const getItemUrl = (detail: PublicShopItemDetail): string => {
@@ -141,6 +152,7 @@ export function PublicItemDetailView({
       id: data.item.id,
       shopSlug: data.shop.slug,
       shopName: data.shop.shop_name,
+      shopPhotoUrl: data.shop.photo_url ?? null,
       whatsappNumber: data.shop.whatsapp_number,
       title: data.item.title,
       categoryName: data.item.category_name,
@@ -244,11 +256,11 @@ export function PublicItemDetailView({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-7 sm:px-8 sm:py-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-0 pb-8 pt-0 lg:space-y-10 lg:px-8 lg:py-10">
         {loading && (
-          <div className="ivory-card overflow-hidden rounded-2xl lg:grid lg:grid-cols-2">
-            <div className="aspect-[4/3] w-full animate-pulse bg-[#e7d199]/40 lg:aspect-square" />
-            <div className="space-y-4 p-8">
+          <div className="ivory-card overflow-hidden !rounded-none !border-0 lg:!rounded-2xl lg:!border-[1.5px] lg:grid lg:grid-cols-2">
+            <div className="aspect-square w-full animate-pulse bg-[#e7d199]/40 sm:h-[460px] md:h-[520px] lg:h-auto lg:aspect-square" />
+            <div className="space-y-4 p-5 sm:p-8">
               <div className="h-6 w-28 animate-pulse rounded-full bg-[#d4a13e]/30" />
               <div className="h-8 w-3/4 animate-pulse rounded bg-[#d4a13e]/30" />
               <div className="h-20 w-full animate-pulse rounded bg-[#d4a13e]/20" />
@@ -257,34 +269,81 @@ export function PublicItemDetailView({
         )}
 
         {!loading && error && (
-          <div className="ivory-card mx-auto max-w-lg rounded-2xl p-8 text-center">
-            <h1 className="font-display text-2xl font-bold text-[#43060b]">
-              Design Not Found
-            </h1>
-            <p className="mt-2 text-sm text-[#6d4540]">{error}</p>
-            <Link
-              href={`/shop/${slug}`}
-              className="mt-5 inline-block rounded-xl bg-[#43060b] px-5 py-2.5 text-xs font-bold text-[#f9e1a0]"
-            >
-              Back to Showroom
-            </Link>
+          <div className="px-4 pt-6 sm:px-8 lg:px-0 lg:pt-0">
+            <div className="ivory-card mx-auto max-w-lg rounded-2xl p-8 text-center">
+              <h1 className="font-display text-2xl font-bold text-[#43060b]">
+                Design Not Found
+              </h1>
+              <p className="mt-2 text-sm text-[#6d4540]">{error}</p>
+              <Link
+                href={`/shop/${slug}`}
+                className="mt-5 inline-block rounded-xl bg-[#43060b] px-5 py-2.5 text-xs font-bold text-[#f9e1a0]"
+              >
+                Back to Showroom
+              </Link>
+            </div>
           </div>
         )}
 
         {!loading && data && (
           <>
             {/* Main Item Showcase:
-                - Small/Medium: Images top, Details below
+                - Small/Medium: Full-bleed edge-to-edge top images (no border), Details below
                 - Large (lg+): Images left, Details right */}
-            <article className="ivory-card overflow-hidden rounded-2xl lg:grid lg:grid-cols-2 lg:items-stretch">
+            <article className="ivory-card overflow-hidden !rounded-none !border-0 lg:!rounded-2xl lg:!border-[1.5px] lg:grid lg:grid-cols-2 lg:items-stretch">
               {/* Images Column */}
               <div className="flex flex-col border-b border-[#d4a13e]/35 lg:border-b-0 lg:border-r">
                 <div
                   onMouseEnter={() => setIsPaused(true)}
                   onMouseLeave={() => setIsPaused(false)}
-                  onTouchStart={() => setIsPaused(true)}
-                  onTouchEnd={() => setIsPaused(false)}
-                  className="relative aspect-[4/3] w-full flex-1 bg-[#1b0104] lg:aspect-square"
+                  onTouchStart={(e) => {
+                    setIsPaused(true);
+                    const touch = e.touches[0];
+                    if (touch) {
+                      touchStartRef.current = {
+                        x: touch.clientX,
+                        y: touch.clientY,
+                      };
+                      swipedRef.current = false;
+                    }
+                  }}
+                  onTouchMove={(e) => {
+                    const start = touchStartRef.current;
+                    const touch = e.touches[0];
+                    if (!start || !touch) return;
+                    const dx = touch.clientX - start.x;
+                    const dy = touch.clientY - start.y;
+                    if (Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy)) {
+                      swipedRef.current = true;
+                    }
+                  }}
+                  onTouchEnd={(e) => {
+                    setIsPaused(false);
+                    const start = touchStartRef.current;
+                    const touch = e.changedTouches[0];
+                    touchStartRef.current = null;
+                    if (!start || !touch || data.item.images.length <= 1) {
+                      return;
+                    }
+                    const dx = touch.clientX - start.x;
+                    const dy = touch.clientY - start.y;
+                    if (
+                      Math.abs(dx) >= 40 &&
+                      Math.abs(dx) > Math.abs(dy) * 1.1
+                    ) {
+                      swipedRef.current = true;
+                      selectGalleryImage(
+                        dx < 0
+                          ? (activeIdx + 1) % data.item.images.length
+                          : (activeIdx - 1 + data.item.images.length) %
+                              data.item.images.length
+                      );
+                      window.setTimeout(() => {
+                        swipedRef.current = false;
+                      }, 250);
+                    }
+                  }}
+                  className="relative aspect-square w-full overflow-hidden bg-[#1b0104] touch-pan-y sm:aspect-auto sm:h-[460px] md:h-[520px] lg:aspect-square lg:h-auto lg:flex-1"
                 >
                   {data.item.images.length > 0 ? (
                     data.item.images.map((imgUrl, idx) =>
@@ -292,12 +351,16 @@ export function PublicItemDetailView({
                         <button
                           key={`${data.item.id}-${imgUrl}-${idx}`}
                           type="button"
-                          onClick={() => setPreviewOpen(true)}
+                          aria-hidden={idx !== activeIdx}
+                          onClick={() => {
+                            if (swipedRef.current) return;
+                            setPreviewOpen(true);
+                          }}
                           aria-label="Open high resolution preview"
-                          className={`absolute inset-0 block h-full w-full cursor-zoom-in ${
+                          className={`absolute inset-0 block h-full w-full cursor-zoom-in transition-opacity duration-500 ${
                             idx === activeIdx
-                              ? "z-0 opacity-100"
-                              : "pointer-events-none opacity-0"
+                              ? "z-[1] opacity-100"
+                              : "pointer-events-none z-0 opacity-0"
                           }`}
                         >
                           <OptimizedImage
@@ -308,9 +371,9 @@ export function PublicItemDetailView({
                             fill
                             priority={idx === 0}
                             loading={idx === 0 ? "eager" : "lazy"}
-                            sizes="(max-width: 1024px) 96vw, 512px"
+                            sizes="(max-width: 1024px) 100vw, 512px"
                             skeletonClassName="bg-[#2b0407]"
-                            className="object-contain transition-opacity duration-500"
+                            className="object-cover lg:object-contain"
                           />
                         </button>
                       ) : null
@@ -537,7 +600,7 @@ export function PublicItemDetailView({
             {data.relatedItems.length > 0 && (
               <section
                 aria-labelledby="related-category-heading"
-                className="space-y-4"
+                className="space-y-4 px-4 sm:px-8 lg:px-0"
               >
                 <div className="flex items-center justify-between gap-4">
                   <h2

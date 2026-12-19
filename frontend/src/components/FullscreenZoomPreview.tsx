@@ -22,7 +22,13 @@ export function FullscreenZoomPreview({
 }: FullscreenZoomPreviewProps) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [swipeOffsetX, setSwipeOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  );
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const wasPinchRef = useRef(false);
   const dragStartRef = useRef<{
     clientX: number;
     clientY: number;
@@ -42,6 +48,7 @@ export function FullscreenZoomPreview({
   const applyZoom = (nextZoom: number) => {
     const clamped = Math.min(4, Math.max(1, Number(nextZoom.toFixed(2))));
     setZoom(clamped);
+    setSwipeOffsetX(0);
     if (clamped === 1) {
       setPan({ x: 0, y: 0 });
     }
@@ -50,7 +57,68 @@ export function FullscreenZoomPreview({
   const handleImageChange = (nextIdx: number) => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
+    setSwipeOffsetX(0);
     onSelectIndex(nextIdx);
+  };
+
+  const getPinchDistance = (): number | null => {
+    const pts = Array.from(activePointersRef.current.values());
+    if (pts.length < 2) return null;
+    const dx = pts[0].x - pts[1].x;
+    const dy = pts[0].y - pts[1].y;
+    return Math.hypot(dx, dy);
+  };
+
+  const handlePointerRelease = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    if (activePointersRef.current.size < 2) {
+      pinchStartRef.current = null;
+    }
+
+    if (activePointersRef.current.size > 0) {
+      return;
+    }
+
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    setIsDragging(false);
+
+    if (wasPinchRef.current) {
+      wasPinchRef.current = false;
+      setSwipeOffsetX(0);
+      return;
+    }
+
+    if (!start) {
+      setSwipeOffsetX(0);
+      return;
+    }
+
+    const dx = e.clientX - start.clientX;
+    const dy = e.clientY - start.clientY;
+    setSwipeOffsetX(0);
+
+    if (
+      zoom === 1 &&
+      images.length > 1 &&
+      Math.abs(dx) >= 45 &&
+      Math.abs(dx) > Math.abs(dy) * 1.1
+    ) {
+      handleImageChange(
+        dx < 0
+          ? (activeIdx + 1) % images.length
+          : (activeIdx - 1 + images.length) % images.length
+      );
+      return;
+    }
+
+    if (!start.moved) {
+      applyZoom(zoom > 1 ? 1 : 2.5);
+    }
   };
 
   const activeUrl = images[activeIdx];
@@ -74,7 +142,9 @@ export function FullscreenZoomPreview({
           <p className="text-[11px] text-[#f6cf6e]">
             {zoom > 1
               ? `Original Resolution · ${Math.round(zoom * 100)}% (drag to inspect)`
-              : "Original Resolution · Tap image or + to zoom"}
+              : images.length > 1
+                ? "Original Resolution · Swipe photos or tap/pinch to zoom"
+                : "Original Resolution · Tap or pinch to zoom"}
           </p>
         </div>
 
@@ -122,7 +192,7 @@ export function FullscreenZoomPreview({
         </div>
       </div>
 
-      {/* Interactive Zoomable Viewport */}
+      {/* Interactive Zoomable & Swipeable Viewport */}
       <div
         onClick={(e) => e.stopPropagation()}
         onWheel={(e) => {
@@ -130,43 +200,80 @@ export function FullscreenZoomPreview({
           applyZoom(zoom + (e.deltaY < 0 ? 0.35 : -0.35));
         }}
         onPointerDown={(e) => {
-          dragStartRef.current = {
-            clientX: e.clientX,
-            clientY: e.clientY,
-            originX: pan.x,
-            originY: pan.y,
-            moved: false,
-          };
-          if (zoom > 1) {
+          activePointersRef.current.set(e.pointerId, {
+            x: e.clientX,
+            y: e.clientY,
+          });
+          e.currentTarget.setPointerCapture(e.pointerId);
+
+          if (activePointersRef.current.size === 2) {
+            const dist = getPinchDistance();
+            if (dist && dist > 0) {
+              pinchStartRef.current = { dist, zoom };
+            }
+            wasPinchRef.current = true;
+            dragStartRef.current = null;
+            setSwipeOffsetX(0);
+            setIsDragging(false);
+            return;
+          }
+
+          if (activePointersRef.current.size === 1) {
+            wasPinchRef.current = false;
+            dragStartRef.current = {
+              clientX: e.clientX,
+              clientY: e.clientY,
+              originX: pan.x,
+              originY: pan.y,
+              moved: false,
+            };
             setIsDragging(true);
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
           }
         }}
         onPointerMove={(e) => {
+          if (activePointersRef.current.has(e.pointerId)) {
+            activePointersRef.current.set(e.pointerId, {
+              x: e.clientX,
+              y: e.clientY,
+            });
+          }
+
+          if (
+            activePointersRef.current.size === 2 &&
+            pinchStartRef.current
+          ) {
+            const dist = getPinchDistance();
+            if (dist && pinchStartRef.current.dist > 0) {
+              applyZoom(
+                pinchStartRef.current.zoom *
+                  (dist / pinchStartRef.current.dist)
+              );
+            }
+            return;
+          }
+
           const start = dragStartRef.current;
-          if (!start || zoom <= 1) return;
+          if (!start || wasPinchRef.current) return;
+
           const dx = e.clientX - start.clientX;
           const dy = e.clientY - start.clientY;
-          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
             start.moved = true;
           }
-          const maxPan = 280 * (zoom - 1);
-          setPan({
-            x: Math.max(-maxPan, Math.min(maxPan, start.originX + dx)),
-            y: Math.max(-maxPan, Math.min(maxPan, start.originY + dy)),
-          });
-        }}
-        onPointerUp={(e) => {
-          const start = dragStartRef.current;
-          setIsDragging(false);
-          if (start && !start.moved) {
-            applyZoom(zoom > 1 ? 1 : 2.5);
-          }
-          dragStartRef.current = null;
-          if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) {
-            (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+
+          if (zoom > 1) {
+            const maxPan =
+              Math.max(260, window.innerWidth * 0.45) * (zoom - 1);
+            setPan({
+              x: Math.max(-maxPan, Math.min(maxPan, start.originX + dx)),
+              y: Math.max(-maxPan, Math.min(maxPan, start.originY + dy)),
+            });
+          } else if (images.length > 1) {
+            setSwipeOffsetX(dx);
           }
         }}
+        onPointerUp={handlePointerRelease}
+        onPointerCancel={handlePointerRelease}
         className={`relative flex-1 overflow-hidden select-none touch-none ${
           zoom > 1
             ? isDragging
@@ -177,7 +284,9 @@ export function FullscreenZoomPreview({
       >
         <div
           style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+            transform: `translate3d(${
+              zoom > 1 ? pan.x : swipeOffsetX
+            }px, ${zoom > 1 ? pan.y : 0}px, 0) scale(${zoom})`,
           }}
           className={`relative h-full w-full ${
             isDragging ? "" : "transition-transform duration-200 ease-out"

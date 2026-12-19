@@ -17,8 +17,11 @@ export function ShowroomItemCard({
   className?: string;
 }) {
   const cardRef = useRef<HTMLAnchorElement | null>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [loadedIndices, setLoadedIndices] = useState<number[]>([0]);
+  const [gallery, setGallery] = useState<{
+    activeIdx: number;
+    loadedIndices: number[];
+  }>({ activeIdx: 0, loadedIndices: [0] });
+  const { activeIdx, loadedIndices } = gallery;
   const [isVisible, setIsVisible] = useState(eager);
   const [isPaused, setIsPaused] = useState(false);
   const imageCount = item.images.length;
@@ -39,24 +42,30 @@ export function ShowroomItemCard({
     return () => observer.disconnect();
   }, []);
 
-  // Only advance and fetch additional gallery images when card is visible in viewport
+  // Advance active slide only when card is visible and not paused
   useEffect(() => {
     if (imageCount <= 1 || isPaused || !isVisible) return;
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => {
-        const next = (prev + 1) % imageCount;
-        setLoadedIndices((list) =>
-          list.includes(next) ? list : [...list, next]
-        );
-        return next;
+      setGallery((prev) => {
+        const next = (prev.activeIdx + 1) % imageCount;
+        return {
+          activeIdx: next,
+          loadedIndices: prev.loadedIndices.includes(next)
+            ? prev.loadedIndices
+            : [...prev.loadedIndices, next],
+        };
       });
     }, 3200);
     return () => window.clearInterval(timer);
   }, [imageCount, isPaused, isVisible]);
 
   const selectImage = (idx: number) => {
-    setLoadedIndices((list) => (list.includes(idx) ? list : [...list, idx]));
-    setActiveIdx(idx);
+    setGallery((prev) => ({
+      activeIdx: idx,
+      loadedIndices: prev.loadedIndices.includes(idx)
+        ? prev.loadedIndices
+        : [...prev.loadedIndices, idx],
+    }));
   };
 
   return (
@@ -73,22 +82,27 @@ export function ShowroomItemCard({
         {imageCount > 0 ? (
           item.images.map((imgUrl, idx) =>
             loadedIndices.includes(idx) ? (
-              <OptimizedImage
+              <div
                 key={`${item.id}-${imgUrl}-${idx}`}
-                src={imgUrl}
-                alt={`${item.title} photo ${idx + 1}`}
-                preset="listing"
-                version={item.updated_at}
-                fill
-                priority={eager && idx === 0}
-                loading={eager && idx === 0 ? "eager" : "lazy"}
-                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 310px"
-                className={`object-cover transition-all duration-700 ${
+                aria-hidden={idx !== activeIdx}
+                className={`absolute inset-0 transition-all duration-700 ${
                   idx === activeIdx
-                    ? "scale-100 opacity-100 group-hover:scale-[1.03]"
-                    : "pointer-events-none scale-105 opacity-0"
+                    ? "z-[1] scale-100 opacity-100 group-hover:scale-[1.03]"
+                    : "pointer-events-none z-0 scale-105 opacity-0"
                 }`}
-              />
+              >
+                <OptimizedImage
+                  src={imgUrl}
+                  alt={`${item.title} photo ${idx + 1}`}
+                  preset="listing"
+                  version={item.updated_at}
+                  fill
+                  priority={eager && idx === 0}
+                  loading={eager && idx === 0 ? "eager" : "lazy"}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 310px"
+                  className="object-cover"
+                />
+              </div>
             ) : null
           )
         ) : (

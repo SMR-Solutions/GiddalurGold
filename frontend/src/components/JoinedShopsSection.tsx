@@ -94,10 +94,10 @@ export function JoinedShopsSection() {
             <Link
               key={shop.id}
               href={`/shop/${shop.slug}`}
-              className="ivory-card group flex w-[calc(50%-0.45rem)] flex-col items-center justify-between rounded-2xl px-3.5 py-5 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(244,196,79,0.22)] sm:w-56 sm:px-5 sm:py-6"
+              className="ivory-card group flex w-[calc(50%-0.45rem)] flex-col items-center justify-between rounded-2xl px-3 py-4 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(244,196,79,0.22)] sm:w-56 sm:px-5 sm:py-5"
             >
               {shop.photo_url ? (
-                <div className="relative h-24 w-24 overflow-hidden rounded-2xl border-2 border-[#d4a13e] bg-[#2a0408] shadow-[0_6px_14px_rgba(32,4,8,0.24)] transition-transform duration-200 group-hover:scale-[1.03] sm:h-28 sm:w-28">
+                <div className="relative h-32 w-32 overflow-hidden rounded-2xl border-2 border-[#d4a13e] bg-[#2a0408] shadow-[0_6px_14px_rgba(32,4,8,0.24)] transition-transform duration-200 group-hover:scale-[1.03] sm:h-40 sm:w-40">
                   <OptimizedImage
                     src={shop.photo_url}
                     alt={shop.shop_name}
@@ -106,7 +106,7 @@ export function JoinedShopsSection() {
                     fill
                     priority={idx < 4}
                     loading={idx < 4 ? "eager" : "lazy"}
-                    sizes="(max-width: 640px) 96px, 112px"
+                    sizes="(max-width: 640px) 128px, 160px"
                     className="object-cover"
                   />
                 </div>
@@ -117,7 +117,7 @@ export function JoinedShopsSection() {
                 />
               )}
 
-              <h3 className="mt-3.5 line-clamp-2 text-sm font-bold tracking-tight text-[#43060b] sm:text-base">
+              <h3 className="mt-3 line-clamp-2 text-sm font-bold tracking-tight text-[#43060b] sm:mt-3.5 sm:text-base">
                 {shop.shop_name}
               </h3>
             </Link>

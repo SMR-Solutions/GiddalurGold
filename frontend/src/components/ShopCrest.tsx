@@ -10,7 +10,7 @@ export function ShopCrest({ monogram, crestBg }: ShopCrestProps) {
   const goldGradId = `${uid}-gold`;
 
   return (
-    <div className="relative mx-auto flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
+    <div className="relative mx-auto flex h-32 w-32 items-center justify-center sm:h-40 sm:w-40">
       <svg
         viewBox="0 0 120 120"
         className="h-full w-full drop-shadow-[0_6px_12px_rgba(32,4,8,0.28)]"
@@ -67,7 +67,7 @@ export function ShopCrest({ monogram, crestBg }: ShopCrestProps) {
 
       {/* Monogram */}
       <span
-        className="pointer-events-none absolute inset-0 flex items-center justify-center pt-1 font-display text-3xl font-bold tracking-wider sm:text-4xl gold-gradient-text"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center pt-1 font-display text-4xl font-bold tracking-wider sm:text-5xl gold-gradient-text"
         aria-hidden="true"
       >
         {monogram}

@@ -6,6 +6,7 @@ export interface SavedJewelleryItem {
   id: string;
   shopSlug: string;
   shopName: string;
+  shopPhotoUrl?: string | null;
   whatsappNumber: string;
   title: string;
   categoryName: string;
