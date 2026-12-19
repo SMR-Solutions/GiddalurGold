@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --background: #220105;
+  --foreground: #fdf2d6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: radial-gradient(
+    ellipse at top center,
+    #630810 0%,
+    #3c0208 48%,
+    #1c0104 100%
+  );
+  background-attachment: fixed;
+  color: var(--foreground);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(
+    180deg,
+    #fff6d1 0%,
+    #f6cf6e 48%,
+    #c6891f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ivory-card {
+  background: linear-gradient(155deg, #fffaf0 0%, #faecc8 55%, #f2da9d 100%);
+  border: 1.5px solid #d4a13e;
+  box-shadow:
+    0 10px 26px rgba(10, 0, 2, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
