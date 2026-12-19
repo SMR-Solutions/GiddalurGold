@@ -6,7 +6,6 @@ import {
   browserLocalPersistence,
   getAuth,
   indexedDBLocalPersistence,
-  initializeAuth,
   onAuthStateChanged,
   setPersistence,
   signInWithPopup,
@@ -23,7 +22,6 @@ const firebaseConfig = {
 };
 
 const OWNER_SESSION_KEY = "gid-gold:owner-active";
-let cachedAuth: Auth | null = null;
 
 function getFirebaseApp(): FirebaseApp {
   if (getApps().length > 0) {
@@ -40,20 +38,7 @@ function getFirebaseApp(): FirebaseApp {
 }
 
 export function getFirebaseAuth(): Auth {
-  if (cachedAuth) {
-    return cachedAuth;
-  }
-
-  const app = getFirebaseApp();
-  try {
-    cachedAuth = initializeAuth(app, {
-      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
-    });
-  } catch {
-    cachedAuth = getAuth(app);
-  }
-
-  return cachedAuth;
+  return getAuth(getFirebaseApp());
 }
 
 export function markOwnerSessionActive(active: boolean): void {
