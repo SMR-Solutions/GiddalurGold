@@ -12,6 +12,14 @@
   --font-display: var(--font-display);
 }
 
+html,
+body {
+  overscroll-behavior-y: contain;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
 body {
   background: radial-gradient(
     ellipse at top center,

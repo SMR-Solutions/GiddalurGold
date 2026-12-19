@@ -1,12 +1,13 @@
 {
-  "name": "Gid Gold",
-  "short_name": "Gid Gold",
-  "description": "Digital jewellery showroom platform for local jewellery shops.",
+  "id": "/",
+  "name": "Giddalur Gold",
+  "short_name": "Giddalur Gold",
+  "description": "Giddalur Gold — Digital jewellery showroom app for local gold shops in Giddalur and today's live gold & silver rates.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c0a09",
+  "background_color": "#220105",
   "theme_color": "#3b0005",
   "icons": [
     {

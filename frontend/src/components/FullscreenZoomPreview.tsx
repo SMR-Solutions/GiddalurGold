@@ -126,6 +126,7 @@ export function FullscreenZoomPreview({
 
   return (
     <div
+      data-allow-zoom="true"
       className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white backdrop-blur-sm"
       role="dialog"
       aria-modal="true"

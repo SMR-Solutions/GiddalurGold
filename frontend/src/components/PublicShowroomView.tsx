@@ -268,6 +268,15 @@ export function PublicShowroomView({ slug }: { slug: string }) {
               </section>
             )}
 
+            {/* Section Divider Heading */}
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-[1px] max-w-14 flex-1 bg-gradient-to-r from-transparent to-[#e0ac43]/75 sm:max-w-28" />
+              <h2 className="font-display text-center text-lg font-bold tracking-wide sm:text-2xl gold-gradient-text">
+                Our Latest Designs
+              </h2>
+              <span className="h-[1px] max-w-14 flex-1 bg-gradient-to-l from-transparent to-[#e0ac43]/75 sm:max-w-28" />
+            </div>
+
             {/* Items Grid or Empty State */}
             {filteredItems.length === 0 ? (
               <div className="ivory-card rounded-2xl px-6 py-12 text-center">
