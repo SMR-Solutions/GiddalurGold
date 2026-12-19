@@ -96,17 +96,45 @@ export function PublicItemDetailView({
     return () => window.clearInterval(timer);
   }, [imageCount, isPaused, previewOpen]);
 
+  const openZoomPreview = () => {
+    if (typeof window !== "undefined") {
+      window.history.pushState(
+        { ...(window.history.state ?? {}), ggZoomModal: true },
+        ""
+      );
+    }
+    setPreviewOpen(true);
+  };
+
+  const closeZoomPreview = () => {
+    if (
+      typeof window !== "undefined" &&
+      (window.history.state as { ggZoomModal?: boolean } | null)?.ggZoomModal
+    ) {
+      window.history.back();
+      return;
+    }
+    setPreviewOpen(false);
+  };
+
   useEffect(() => {
-    if (!shareOpen && !previewOpen) return;
+    const handlePopState = () => {
+      setPreviewOpen(false);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!shareOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setShareOpen(false);
-        setPreviewOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [shareOpen, previewOpen]);
+  }, [shareOpen]);
 
   const selectGalleryImage = (idx: number) => {
     setGallery((prev) => ({
@@ -355,7 +383,7 @@ export function PublicItemDetailView({
                           aria-hidden={idx !== activeIdx}
                           onClick={() => {
                             if (swipedRef.current) return;
-                            setPreviewOpen(true);
+                            openZoomPreview();
                           }}
                           aria-label="Open high resolution preview"
                           className={`absolute inset-0 block h-full w-full cursor-zoom-in transition-opacity duration-500 ${
@@ -388,7 +416,7 @@ export function PublicItemDetailView({
                   {data.item.images.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => setPreviewOpen(true)}
+                      onClick={openZoomPreview}
                       aria-label="Zoom to original resolution"
                       className="pointer-events-auto absolute right-3 top-3 z-10 inline-flex cursor-pointer items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-[#f9e1a0] backdrop-blur-xs transition hover:bg-black/80 hover:text-white"
                     >
@@ -642,7 +670,7 @@ export function PublicItemDetailView({
           activeIdx={activeIdx}
           version={data.item.updated_at}
           onSelectIndex={selectGalleryImage}
-          onClose={() => setPreviewOpen(false)}
+          onClose={closeZoomPreview}
         />
       )}
 

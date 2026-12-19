@@ -37,13 +37,18 @@ export function FullscreenZoomPreview({
     moved: boolean;
   } | null>(null);
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, []);
 
   const applyZoom = (nextZoom: number) => {
     const clamped = Math.min(4, Math.max(1, Number(nextZoom.toFixed(2))));
