@@ -125,15 +125,12 @@ export function PublicItemDetailView({
 
   const buildWhatsappEnquiryUrl = (detail: PublicShopItemDetail): string => {
     const itemLink = getItemUrl(detail);
-    const primaryImage = detail.item.images[0] ?? "";
 
     const messageLines = [
-      "Anna , is this Jewellery Design Available ?",
+      "Anna , is this Jewellery Design available ?",
       "",
-      `Item: ${detail.item.title}`,
-      `Category: ${detail.item.category_name}`,
-      `Link: ${itemLink}`,
-      ...(primaryImage ? [`Image: ${primaryImage}`] : []),
+      detail.item.title,
+      itemLink,
     ];
 
     return `https://wa.me/${detail.shop.whatsapp_number}?text=${encodeURIComponent(
@@ -163,7 +160,11 @@ export function PublicItemDetailView({
   const handleShareWhatsapp = () => {
     if (!data) return;
     const url = getItemUrl(data);
-    const text = `Check out "${data.item.title}" from ${data.shop.shop_name} on Giddalur Gold:\n${url}`;
+    const text = [
+      data.item.title,
+      `Check out "${data.item.title}" from ${data.shop.shop_name} on Giddalur Gold:`,
+      url,
+    ].join("\n");
     window.open(
       `https://wa.me/?text=${encodeURIComponent(text)}`,
       "_blank",

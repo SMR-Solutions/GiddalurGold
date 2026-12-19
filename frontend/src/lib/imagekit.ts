@@ -97,3 +97,27 @@ export function getOptimizedImageUrl(
     version
   );
 }
+
+/**
+ * Returns a JPEG Open Graph image URL so WhatsApp/Telegram/social crawlers
+ * render the jewellery/shop thumbnail reliably.
+ */
+export function getOpenGraphImageUrl(
+  src: string | null | undefined,
+  version?: string | number | null
+): string | null {
+  if (!src) return null;
+  if (!isImageKitUrl(src)) return src;
+
+  try {
+    const parsed = new URL(src);
+    parsed.searchParams.set("tr", "w-800,h-800,c-at_max,f-jpg,q-88");
+    const versionToken = toVersionToken(version);
+    if (versionToken) {
+      parsed.searchParams.set("v", versionToken);
+    }
+    return parsed.toString();
+  } catch {
+    return src;
+  }
+}

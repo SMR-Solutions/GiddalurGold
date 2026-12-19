@@ -28,12 +28,10 @@ function buildSavedEnquiryUrl(item: SavedJewelleryItem): string {
     typeof window !== "undefined" ? window.location.origin : publicEnv.siteUrl;
   const itemLink = `${origin}/shop/${item.shopSlug}/items/${item.id}`;
   const lines = [
-    "Anna , is this Jewellery Design Available ?",
+    "Anna , is this Jewellery Design available ?",
     "",
-    `Item: ${item.title}`,
-    `Category: ${item.categoryName}`,
-    `Link: ${itemLink}`,
-    ...(item.imageUrl ? [`Image: ${item.imageUrl}`] : []),
+    item.title,
+    itemLink,
   ];
   return `https://wa.me/${item.whatsappNumber}?text=${encodeURIComponent(
     lines.join("\n")

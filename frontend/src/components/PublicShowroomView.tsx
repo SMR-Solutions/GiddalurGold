@@ -127,11 +127,11 @@ export function PublicShowroomView({ slug }: { slug: string }) {
         {loading && (
           <div className="space-y-6">
             <div className="h-52 w-full animate-pulse rounded-2xl border border-[#e0ac43]/25 bg-[#1b0104]/70" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[0, 1, 2].map((idx) => (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+              {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="ivory-card h-72 animate-pulse rounded-2xl"
+                  className="ivory-card h-56 animate-pulse rounded-2xl sm:h-72"
                 />
               ))}
             </div>
@@ -158,7 +158,7 @@ export function PublicShowroomView({ slug }: { slug: string }) {
             {/* Shop Banner */}
             <section className="rounded-2xl border border-[#e0ac43]/35 bg-[#1b0104]/75 p-6 text-center sm:p-8">
               {data.shop.photo_url && (
-                <div className="relative mx-auto mb-4 h-24 w-24 overflow-hidden rounded-2xl border-2 border-[#e8be5a]/75 shadow-lg">
+                <div className="relative mx-auto mb-4 h-36 w-36 overflow-hidden rounded-2xl border-2 border-[#e8be5a]/85 shadow-lg sm:h-44 sm:w-44">
                   <OptimizedImage
                     src={data.shop.photo_url}
                     alt={data.shop.shop_name}
@@ -166,7 +166,7 @@ export function PublicShowroomView({ slug }: { slug: string }) {
                     version={data.shop.updated_at}
                     fill
                     priority
-                    sizes="96px"
+                    sizes="(max-width: 640px) 144px, 176px"
                     className="object-cover"
                   />
                 </div>
@@ -180,19 +180,6 @@ export function PublicShowroomView({ slug }: { slug: string }) {
               <p className="mx-auto mt-2 max-w-xl text-xs text-[#f2dfb0]/90 sm:text-sm">
                 {data.shop.address}
               </p>
-
-              <div className="mt-5">
-                <a
-                  href={`https://wa.me/${data.shop.whatsapp_number}?text=${encodeURIComponent(
-                    `Hi! I viewed ${data.shop.shop_name} on Giddalur Gold and would like to enquire about your jewellery collection.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#168a44] px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#127338]"
-                >
-                  <span>Enquire on WhatsApp</span>
-                </a>
-              </div>
             </section>
 
             {/* Categories: "All" at top, scrollable / slowly auto-scrolling categories below */}
@@ -220,37 +207,63 @@ export function PublicShowroomView({ slug }: { slug: string }) {
                   onTouchEnd={() => setCatScrollPaused(false)}
                   onFocusCapture={() => setCatScrollPaused(true)}
                   onBlurCapture={() => setCatScrollPaused(false)}
-                  className="flex items-center gap-2.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center"
+                  className="mx-auto flex w-fit max-w-full items-start gap-3 overflow-x-auto px-2 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5"
                 >
-                  {data.categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-xs font-bold transition sm:text-sm ${
-                        activeCategory === cat.id
-                          ? "bg-[#eab949] text-[#2b0407] shadow-md"
-                          : "border border-[#e0ac43]/40 bg-[#2a0408]/90 text-[#f9e1a0] hover:border-[#f4cd71]"
-                      }`}
-                    >
-                      {cat.image_url && (
-                        <span className="relative h-6 w-6 overflow-hidden rounded-full">
-                          <OptimizedImage
-                            src={cat.image_url}
-                            alt={cat.name}
-                            preset="category"
-                            version={cat.updated_at}
-                            width={26}
-                            height={26}
-                            sizes="26px"
-                            loading="eager"
-                            className="h-6 w-6 rounded-full object-cover"
-                          />
+                  {data.categories.map((cat) => {
+                    const isActive = activeCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setActiveCategory(cat.id)}
+                        className="group flex w-[74px] shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center sm:w-[88px]"
+                      >
+                        <span
+                          className={`relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl transition-all duration-200 sm:h-16 sm:w-16 ${
+                            isActive
+                              ? "scale-[1.03] border-2 border-[#f6cf6e] bg-[#3a060b] ring-2 ring-[#eab949]/35 shadow-[0_6px_16px_rgba(244,196,79,0.28)]"
+                              : "border border-[#e0ac43]/40 bg-[#2a0408]/90 group-hover:border-[#f4cd71]"
+                          }`}
+                        >
+                          {cat.image_url ? (
+                            <OptimizedImage
+                              src={cat.image_url}
+                              alt={cat.name}
+                              preset="category"
+                              version={cat.updated_at}
+                              fill
+                              sizes="(max-width: 640px) 56px, 64px"
+                              loading="eager"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <span className="font-display text-base font-bold text-[#f9e1a0]">
+                              {cat.name.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
                         </span>
-                      )}
-                      <span>{cat.name}</span>
-                    </button>
-                  ))}
+
+                        <span
+                          className={`line-clamp-2 text-[11px] leading-tight transition-colors sm:text-xs ${
+                            isActive
+                              ? "font-bold text-[#f6cf6e]"
+                              : "font-medium text-[#fdf2d6]/90 group-hover:text-white"
+                          }`}
+                        >
+                          {cat.name}
+                        </span>
+
+                        <span
+                          aria-hidden="true"
+                          className={`h-0.5 w-7 rounded-full transition-opacity ${
+                            isActive
+                              ? "bg-[#f6cf6e] opacity-100"
+                              : "opacity-0"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             )}
@@ -270,7 +283,7 @@ export function PublicShowroomView({ slug }: { slug: string }) {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                 {filteredItems.map((item, idx) => (
                   <ShowroomItemCard
                     key={item.id}

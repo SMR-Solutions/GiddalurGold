@@ -78,7 +78,7 @@ export function ShowroomItemCard({
       onTouchEnd={() => setIsPaused(false)}
       className={`ivory-card group flex flex-col overflow-hidden rounded-2xl transition-transform duration-200 hover:-translate-y-0.5 ${className}`}
     >
-      <div className="relative h-56 w-full overflow-hidden bg-[#2a0408]/10">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#2a0408]/10 sm:aspect-auto sm:h-52 lg:h-56">
         {imageCount > 0 ? (
           item.images.map((imgUrl, idx) =>
             loadedIndices.includes(idx) ? (
@@ -99,7 +99,7 @@ export function ShowroomItemCard({
                   fill
                   priority={eager && idx === 0}
                   loading={eager && idx === 0 ? "eager" : "lazy"}
-                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 310px"
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 310px"
                   className="object-cover"
                 />
               </div>
@@ -112,7 +112,7 @@ export function ShowroomItemCard({
         )}
 
         {imageCount > 1 && (
-          <div className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 backdrop-blur-xs">
+          <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 backdrop-blur-xs sm:bottom-2.5 sm:gap-1.5 sm:px-2.5 sm:py-1">
             {item.images.map((imgUrl, idx) => (
               <button
                 key={`${item.id}-dot-${imgUrl}-${idx}`}
@@ -123,10 +123,10 @@ export function ShowroomItemCard({
                   e.stopPropagation();
                   selectImage(idx);
                 }}
-                className={`h-2 cursor-pointer rounded-full transition-all ${
+                className={`h-1.5 cursor-pointer rounded-full transition-all sm:h-2 ${
                   idx === activeIdx
-                    ? "w-4 bg-[#f6cf6e]"
-                    : "w-2 bg-white/55 hover:bg-white/85"
+                    ? "w-3.5 bg-[#f6cf6e] sm:w-4"
+                    : "w-1.5 bg-white/55 hover:bg-white/85 sm:w-2"
                 }`}
               />
             ))}
@@ -134,15 +134,15 @@ export function ShowroomItemCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <span className="w-fit rounded-full bg-[#5a1414]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#5a1414]">
+      <div className="flex flex-1 flex-col p-2.5 sm:p-4">
+        <span className="w-fit rounded-full bg-[#5a1414]/10 px-2 py-0.5 text-[10px] font-bold text-[#5a1414] sm:px-2.5 sm:text-[11px]">
           {item.category_name}
         </span>
-        <h2 className="mt-2 text-base font-bold text-[#43060b] transition-colors group-hover:text-[#7a1118]">
+        <h2 className="mt-1.5 line-clamp-2 text-sm font-bold text-[#43060b] transition-colors group-hover:text-[#7a1118] sm:mt-2 sm:text-base">
           {item.title}
         </h2>
         {item.description && (
-          <p className="mt-1 line-clamp-2 text-xs text-[#6d4540]">
+          <p className="mt-1 line-clamp-2 text-[11px] text-[#6d4540] sm:text-xs">
             {item.description}
           </p>
         )}

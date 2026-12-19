@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -15,6 +16,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(publicEnv.siteUrl),
   title: "Gid Gold — Digital Jewellery Showroom",
   description:
     "Digital showroom platform for local jewellery shops to showcase designs and connect with customers via WhatsApp.",
