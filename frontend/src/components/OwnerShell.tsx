@@ -21,6 +21,7 @@ import {
 } from "@/lib/api";
 import {
   getFirebaseAuth,
+  markOwnerSessionActive,
   signOutOwner,
   subscribeOwnerAuth,
 } from "@/lib/firebase";
@@ -231,7 +232,18 @@ export function OwnerShell({ children }: OwnerShellProps) {
 
       try {
         const token = await firebaseUser.getIdToken();
-        const data = await getMyShop(token);
+        let data: ShopAccountData;
+        try {
+          data = await getMyShop(token);
+        } catch (firstErr) {
+          if (firstErr instanceof ApiError && firstErr.status === 401) {
+            const freshToken = await firebaseUser.getIdToken(true);
+            data = await getMyShop(freshToken);
+          } else {
+            throw firstErr;
+          }
+        }
+        markOwnerSessionActive(true);
         setAccount(data);
         setError(null);
       } catch (err) {

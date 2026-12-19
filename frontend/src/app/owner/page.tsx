@@ -6,30 +6,14 @@ import { OptimizedImage } from "@/components/OptimizedImage";
 import { OwnerShell } from "@/components/OwnerShell";
 
 export default function OwnerDashboardPage() {
-  const [copyMessage, setCopyMessage] = useState<string | null>(null);
-  const [copyError, setCopyError] = useState<string | null>(null);
-
-  const handleCopyLink = async (slug: string) => {
-    setCopyMessage(null);
-    setCopyError(null);
-    const fullUrl = `${window.location.origin}/shop/${slug}`;
-
-    try {
-      await navigator.clipboard.writeText(fullUrl);
-      setCopyMessage("Showroom link copied to clipboard!");
-      window.setTimeout(() => setCopyMessage(null), 3000);
-    } catch {
-      setCopyError(`Copy failed. Share this URL: ${fullUrl}`);
-    }
-  };
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const handleAddWhatsappStatus = async (
     slug: string,
     shopName: string,
     whatsappNumber: string
   ) => {
-    setCopyMessage(null);
-    setCopyError(null);
+    setStatusMessage(null);
     const fullUrl = `${window.location.origin}/shop/${slug}`;
     const statusText = `${shopName} — Explore our latest jewellery designs on Giddalur Gold:\n${fullUrl}`;
     const cleanPhone = whatsappNumber.replace(/\D/g, "");
@@ -41,10 +25,10 @@ export default function OwnerDashboardPage() {
 
     try {
       await navigator.clipboard.writeText(fullUrl);
-      setCopyMessage(
+      setStatusMessage(
         "Opened WhatsApp and copied your showroom link — forward or paste it to My Status!"
       );
-      window.setTimeout(() => setCopyMessage(null), 4000);
+      window.setTimeout(() => setStatusMessage(null), 4000);
     } catch {
       // Ignore clipboard failure if WhatsApp already opened
     }
@@ -91,50 +75,27 @@ export default function OwnerDashboardPage() {
           </section>
 
           {/* Showroom Action Buttons */}
-          <section className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-start">
-            <div className="flex flex-col items-center gap-2.5 sm:items-start">
-              <button
-                type="button"
-                onClick={() => void handleCopyLink(account.shop.slug)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e0ac43]/50 bg-[#2a0408]/60 px-4 py-2.5 text-sm font-semibold text-[#fdf2d6] transition hover:border-[#f4cd71] hover:bg-[#3a070c]"
+          <section className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+            <button
+              type="button"
+              onClick={() =>
+                void handleAddWhatsappStatus(
+                  account.shop.slug,
+                  account.shop.shop_name,
+                  account.shop.whatsapp_number
+                )
+              }
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#168a44] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(22,138,68,0.28)] transition hover:bg-[#127338]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 fill-current"
+                aria-hidden="true"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4 shrink-0 text-[#eab949]"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="9" y="9" width="13" height="13" rx="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                <span>Copy Showroom Link</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  void handleAddWhatsappStatus(
-                    account.shop.slug,
-                    account.shop.shop_name,
-                    account.shop.whatsapp_number
-                  )
-                }
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#168a44] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(22,138,68,0.28)] transition hover:bg-[#127338]"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4 shrink-0 fill-current"
-                  aria-hidden="true"
-                >
-                  <path d="M12.04 2a9.9 9.9 0 0 0-8.48 15.02L2.5 22l5.12-1.34A9.9 9.9 0 1 0 12.04 2Zm0 18.06a8.12 8.12 0 0 1-4.14-1.13l-.3-.18-3.04.8.81-2.96-.2-.31a8.13 8.13 0 1 1 6.87 3.78Zm4.46-6.08c-.24-.12-1.45-.72-1.67-.8-.22-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06a6.66 6.66 0 0 1-1.96-1.21 7.3 7.3 0 0 1-1.36-1.69c-.14-.24-.02-.38.1-.5.11-.11.25-.29.37-.43.12-.14.16-.24.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.04 0 1.21.88 2.37 1 2.54.12.16 1.73 2.64 4.18 3.7.58.25 1.04.4 1.39.51.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.65-1.16.21-.57.21-1.06.15-1.16-.06-.1-.23-.16-.47-.29Z" />
-                </svg>
-                <span>Add WhatsApp Status</span>
-              </button>
-            </div>
+                <path d="M12.04 2a9.9 9.9 0 0 0-8.48 15.02L2.5 22l5.12-1.34A9.9 9.9 0 1 0 12.04 2Zm0 18.06a8.12 8.12 0 0 1-4.14-1.13l-.3-.18-3.04.8.81-2.96-.2-.31a8.13 8.13 0 1 1 6.87 3.78Zm4.46-6.08c-.24-.12-1.45-.72-1.67-.8-.22-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06a6.66 6.66 0 0 1-1.96-1.21 7.3 7.3 0 0 1-1.36-1.69c-.14-.24-.02-.38.1-.5.11-.11.25-.29.37-.43.12-.14.16-.24.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.04 0 1.21.88 2.37 1 2.54.12.16 1.73 2.64 4.18 3.7.58.25 1.04.4 1.39.51.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.65-1.16.21-.57.21-1.06.15-1.16-.06-.1-.23-.16-.47-.29Z" />
+              </svg>
+              <span>Add WhatsApp Status</span>
+            </button>
 
             <Link
               href={`/shop/${account.shop.slug}`}
@@ -160,21 +121,12 @@ export default function OwnerDashboardPage() {
             </Link>
           </section>
 
-          {copyMessage && (
+          {statusMessage && (
             <div
               role="status"
               className="rounded-xl border border-emerald-400/40 bg-emerald-950/60 px-4 py-2.5 text-xs font-medium text-emerald-100 sm:text-sm"
             >
-              {copyMessage}
-            </div>
-          )}
-
-          {copyError && (
-            <div
-              role="alert"
-              className="rounded-xl border border-amber-400/40 bg-amber-950/60 px-4 py-2.5 text-xs font-medium text-amber-100 sm:text-sm"
-            >
-              {copyError}
+              {statusMessage}
             </div>
           )}
 

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Footer } from "@/components/Footer";
+import { HomeOwnerButton } from "@/components/HomeOwnerButton";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { JoinedShopsSection } from "@/components/JoinedShopsSection";
 import { SavedItemsButton } from "@/components/SavedItemsButton";
@@ -40,9 +41,11 @@ export default function Home() {
       />
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 py-7 sm:px-8 sm:py-10 lg:py-12">
-        {/* Top Row: Download App centered above logo, Saved Favourites Heart on top right */}
+        {/* Top Row: Owner Dashboard (when signed in), Download App centered, Saved Heart on right */}
         <div className="mb-3 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div aria-hidden="true" />
+          <div className="justify-self-start">
+            <HomeOwnerButton />
+          </div>
           <div className="justify-self-center">
             <InstallAppButton />
           </div>

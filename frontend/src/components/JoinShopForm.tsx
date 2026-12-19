@@ -1,9 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiError, getMyShop, registerShop } from "@/lib/api";
-import { signInWithGoogle, signOutOwner } from "@/lib/firebase";
+import {
+  markOwnerSessionActive,
+  signInWithGoogle,
+  signOutOwner,
+  subscribeOwnerAuth,
+} from "@/lib/firebase";
 
 function getFriendlyAuthError(err: unknown): string {
   if (typeof err === "object" && err !== null && "code" in err) {
@@ -26,6 +31,38 @@ export function JoinShopForm() {
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // If the owner is already signed in (e.g., reopened PWA), jump straight to /owner
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = subscribeOwnerAuth(async (firebaseUser) => {
+      if (!firebaseUser || !active) return;
+      try {
+        const token = await firebaseUser.getIdToken();
+        try {
+          await getMyShop(token);
+        } catch (firstErr) {
+          if (firstErr instanceof ApiError && firstErr.status === 401) {
+            const freshToken = await firebaseUser.getIdToken(true);
+            await getMyShop(freshToken);
+          } else {
+            throw firstErr;
+          }
+        }
+        if (active) {
+          markOwnerSessionActive(true);
+          router.replace("/owner");
+        }
+      } catch {
+        // Stay on /join if shop isn't registered yet
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [router]);
 
   const validateForm = (): string | null => {
     if (ownerName.trim().length < 2) {
@@ -53,6 +90,7 @@ export function JoinShopForm() {
 
       try {
         await getMyShop(idToken);
+        markOwnerSessionActive(true);
         router.replace("/owner");
         return;
       } catch (lookupErr) {
@@ -78,6 +116,7 @@ export function JoinShopForm() {
         whatsappNumber: whatsappNumber.replace(/\D/g, ""),
       });
 
+      markOwnerSessionActive(true);
       router.replace("/owner");
     } catch (err) {
       setError(getFriendlyAuthError(err));
