@@ -31,6 +31,16 @@ export async function requireShopOwner(
   try {
     const cached = ownerContextCache.get(authUser.uid);
     if (cached && Date.now() < cached.expiresAt) {
+      if (!cached.context.shop.is_active && req.method !== "GET") {
+        res.status(403).json({
+          success: false,
+          error: {
+            message:
+              "Your Showroom is Currently OFF , please recharge to get it back , Monthly Plan - Rs.499/- Only"
+          }
+        });
+        return;
+      }
       req.ownerContext = cached.context;
       next();
       return;
@@ -49,6 +59,18 @@ export async function requireShopOwner(
       context,
       expiresAt: Date.now() + OWNER_CACHE_TTL_MS
     });
+
+    if (!context.shop.is_active && req.method !== "GET") {
+      res.status(403).json({
+        success: false,
+        error: {
+          message:
+            "Your Showroom is Currently OFF , please recharge to get it back , Monthly Plan - Rs.499/- Only"
+        }
+      });
+      return;
+    }
+
     req.ownerContext = context;
     next();
   } catch (err) {

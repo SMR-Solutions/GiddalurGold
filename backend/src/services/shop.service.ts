@@ -1,4 +1,5 @@
 import { PoolClient } from "pg";
+import { env } from "../config/env";
 import { getPool, query } from "../db/pool";
 import { invalidateOwnerContextCache } from "../middleware/requireShopOwner";
 import { createHttpError } from "../utils/errors";
@@ -165,6 +166,9 @@ async function generateUniqueSlug(
 export async function registerShopOwner(
   input: RegisterShopInput
 ): Promise<ShopWithOwnerResult> {
+  if (input.email.trim().toLowerCase() === env.adminEmail) {
+    throw createHttpError("Admin account cannot register as a shop owner.", 403);
+  }
   const normalizedWhatsapp = normalizeIndianWhatsapp(input.whatsappNumber);
   const pool = getPool();
   const client = await pool.connect();

@@ -103,10 +103,14 @@ export function TodayRatesSection() {
           >
             Today&apos;s Rates
           </h2>
-          {rates.source === "live" && (
+          {(rates.source === "live" || rates.source === "admin") && (
             <span
               className="inline-flex items-center gap-1 rounded-full bg-[#42060b]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#42060b]"
-              title="Live international spot rate converted to INR"
+              title={
+                rates.source === "admin"
+                  ? "Today's updated market rate"
+                  : "Live international spot rate converted to INR"
+              }
             >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-700" />
               Live

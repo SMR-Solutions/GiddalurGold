@@ -1,15 +1,25 @@
+import { query } from "../db/pool";
+import { createHttpError } from "../utils/errors";
+
 export interface TodayRates {
   gold24kPerGram: number;
   gold22kPerGram: number;
   silverPerGram: number;
   currency: "INR";
   unit: "gm";
-  source: "live" | "fallback";
+  source: "live" | "fallback" | "admin";
   updatedAt: string;
 }
 
+interface MetalRateRow {
+  gold_24k_per_gram: string;
+  silver_per_gram: string;
+  updated_at: string;
+}
+
 const TROY_OUNCE_IN_GRAMS = 31.1034768;
-const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const LIVE_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes for external spot fetch
+const DB_CACHE_TTL_MS = 30 * 1000; // 30 seconds for admin-managed DB rates
 const UPSTREAM_TIMEOUT_MS = 8000;
 
 const FALLBACK_RATES: Omit<TodayRates, "updatedAt"> = {
@@ -35,6 +45,22 @@ interface FxApiResponse {
   };
 }
 
+function buildAdminTodayRates(row: MetalRateRow): TodayRates {
+  const gold24kPerGram = Number(row.gold_24k_per_gram);
+  const silverPerGram = Number(row.silver_per_gram);
+  const gold22kPerGram = Math.round(gold24kPerGram * (22 / 24));
+
+  return {
+    gold24kPerGram,
+    gold22kPerGram,
+    silverPerGram,
+    currency: "INR",
+    unit: "gm",
+    source: "admin",
+    updatedAt: new Date(row.updated_at).toISOString()
+  };
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
@@ -52,6 +78,28 @@ export async function getTodayRates(): Promise<TodayRates> {
   const now = Date.now();
   if (cachedRates && now < cachedRates.expiresAt) {
     return cachedRates.data;
+  }
+
+  try {
+    const dbRes = await query<MetalRateRow>(
+      `SELECT gold_24k_per_gram, silver_per_gram, updated_at
+       FROM metal_rates
+       WHERE id = 1`
+    );
+
+    if (dbRes.rowCount && dbRes.rowCount > 0) {
+      const adminRates = buildAdminTodayRates(dbRes.rows[0]);
+      cachedRates = {
+        data: adminRates,
+        expiresAt: now + DB_CACHE_TTL_MS
+      };
+      return adminRates;
+    }
+  } catch (dbErr) {
+    console.warn(
+      "Could not read metal_rates table, falling back to live/default rates:",
+      dbErr instanceof Error ? dbErr.message : dbErr
+    );
   }
 
   try {
@@ -94,7 +142,7 @@ export async function getTodayRates(): Promise<TodayRates> {
 
     cachedRates = {
       data: liveRates,
-      expiresAt: now + CACHE_TTL_MS
+      expiresAt: now + LIVE_CACHE_TTL_MS
     };
     lastLiveRates = liveRates;
 
@@ -114,4 +162,43 @@ export async function getTodayRates(): Promise<TodayRates> {
       updatedAt: new Date().toISOString()
     };
   }
+}
+
+export async function updateAdminRates(input: {
+  gold24kPerGram: unknown;
+  silverPerGram: unknown;
+  adminEmail: string;
+}): Promise<TodayRates> {
+  const gold = Number(input.gold24kPerGram);
+  const silver = Number(input.silverPerGram);
+
+  if (!Number.isFinite(gold) || gold <= 0 || gold > 10_000_000) {
+    throw createHttpError("Gold Rate must be a valid positive number.", 400);
+  }
+  if (!Number.isFinite(silver) || silver <= 0 || silver > 1_000_000) {
+    throw createHttpError("Silver Rate must be a valid positive number.", 400);
+  }
+
+  const normalizedGold = Number(gold.toFixed(2));
+  const normalizedSilver = Number(silver.toFixed(2));
+
+  const res = await query<MetalRateRow>(
+    `INSERT INTO metal_rates (id, gold_24k_per_gram, silver_per_gram, updated_by_email, updated_at)
+     VALUES (1, $1, $2, $3, NOW())
+     ON CONFLICT (id) DO UPDATE
+       SET gold_24k_per_gram = EXCLUDED.gold_24k_per_gram,
+           silver_per_gram = EXCLUDED.silver_per_gram,
+           updated_by_email = EXCLUDED.updated_by_email,
+           updated_at = NOW()
+     RETURNING gold_24k_per_gram, silver_per_gram, updated_at`,
+    [normalizedGold, normalizedSilver, input.adminEmail]
+  );
+
+  const saved = buildAdminTodayRates(res.rows[0]);
+  cachedRates = {
+    data: saved,
+    expiresAt: Date.now() + DB_CACHE_TTL_MS
+  };
+
+  return saved;
 }

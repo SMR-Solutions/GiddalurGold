@@ -23,8 +23,30 @@ export interface TodayRatesResponse {
   silverPerGram: number;
   currency: "INR";
   unit: "gm";
-  source: "live" | "fallback";
+  source: "live" | "fallback" | "admin";
   updatedAt: string;
+}
+
+export interface AdminShopSummary {
+  id: string;
+  shop_name: string;
+  slug: string;
+  address: string;
+  whatsapp_number: string;
+  photo_url: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  owner_id: string;
+  owner_name: string;
+  owner_email: string;
+  category_count: number;
+  item_count: number;
+}
+
+export interface AdminOverviewResponse {
+  rates: TodayRatesResponse;
+  shops: AdminShopSummary[];
 }
 
 export interface ShopOwnerUser {
@@ -221,11 +243,13 @@ export async function getTodayRates(
   return fetchPublicSWR(
     "public:rates",
     async () => {
-      const response = await fetchWithRetry(`${publicEnv.apiBaseUrl}/rates/today`);
+      const response = await fetchWithRetry(`${publicEnv.apiBaseUrl}/rates/today`, {
+        cache: "no-store",
+      });
       return parseApiJson<TodayRatesResponse>(response);
     },
     onUpdate,
-    120_000
+    15_000
   );
 }
 
@@ -677,6 +701,60 @@ export async function updateOwnerShopPhoto(
   );
 
   const data = await parseApiJson<ShopProfile>(response);
+  invalidatePublicClientCache(data.slug);
+  return data;
+}
+
+export async function getAdminOverview(
+  idToken: string
+): Promise<AdminOverviewResponse> {
+  const response = await fetchWithRetry(`${publicEnv.apiBaseUrl}/admin/overview`, {
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiJson<AdminOverviewResponse>(response);
+}
+
+export async function updateAdminRates(
+  idToken: string,
+  payload: { gold24kPerGram: number; silverPerGram: number }
+): Promise<TodayRatesResponse> {
+  const response = await fetchWithRetry(`${publicEnv.apiBaseUrl}/admin/rates`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await parseApiJson<TodayRatesResponse>(response);
+  invalidatePublicClientCache();
+  setCachedPublicData("public:rates", data);
+  return data;
+}
+
+export async function updateAdminShopStatus(
+  idToken: string,
+  shopId: string,
+  isActive: boolean
+): Promise<AdminShopSummary> {
+  const response = await fetchWithRetry(
+    `${publicEnv.apiBaseUrl}/admin/shops/${encodeURIComponent(shopId)}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({ isActive }),
+    }
+  );
+
+  const data = await parseApiJson<AdminShopSummary>(response);
   invalidatePublicClientCache(data.slug);
   return data;
 }

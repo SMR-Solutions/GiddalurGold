@@ -9,4 +9,7 @@ export const publicEnv = {
   supportWhatsapp: (
     process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "916281975993"
   ).replace(/\D/g, ""),
+  adminEmail: (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "giddalurgold@gmail.com")
+    .trim()
+    .toLowerCase(),
 } as const;

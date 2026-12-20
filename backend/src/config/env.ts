@@ -17,5 +17,8 @@ export const env = {
   firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY ?? "").replace(/\\n/g, "\n"),
   imagekitPublicKey: process.env.IMAGEKIT_PUBLIC_KEY ?? "",
   imagekitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY ?? "",
-  imagekitUrlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT ?? ""
+  imagekitUrlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT ?? "",
+  adminEmail: (process.env.ADMIN_EMAIL ?? "giddalurgold@gmail.com")
+    .trim()
+    .toLowerCase()
 } as const;

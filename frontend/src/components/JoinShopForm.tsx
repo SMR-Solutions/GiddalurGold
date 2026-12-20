@@ -2,7 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ApiError, getMyShop, registerShop } from "@/lib/api";
+import {
+  ApiError,
+  getAdminOverview,
+  getMyShop,
+  registerShop,
+} from "@/lib/api";
+import { publicEnv } from "@/lib/env";
 import {
   markOwnerSessionActive,
   signInWithGoogle,
@@ -32,13 +38,34 @@ export function JoinShopForm() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // If the owner is already signed in (e.g., reopened PWA), jump straight to /owner
+  // If already signed in as admin or owner, redirect to their panel
   useEffect(() => {
     let active = true;
     const unsubscribe = subscribeOwnerAuth(async (firebaseUser) => {
       if (!firebaseUser || !active) return;
+
+      const userEmail = firebaseUser.email?.trim().toLowerCase();
       try {
         const token = await firebaseUser.getIdToken();
+
+        if (userEmail === publicEnv.adminEmail) {
+          try {
+            await getAdminOverview(token);
+          } catch (firstErr) {
+            if (firstErr instanceof ApiError && firstErr.status === 401) {
+              const freshToken = await firebaseUser.getIdToken(true);
+              await getAdminOverview(freshToken);
+            } else {
+              throw firstErr;
+            }
+          }
+          if (active) {
+            markOwnerSessionActive(true);
+            router.replace("/admin");
+          }
+          return;
+        }
+
         try {
           await getMyShop(token);
         } catch (firstErr) {
@@ -87,6 +114,13 @@ export function JoinShopForm() {
 
     try {
       const { idToken, user } = await signInWithGoogle();
+
+      if (user.email?.trim().toLowerCase() === publicEnv.adminEmail) {
+        await getAdminOverview(idToken);
+        markOwnerSessionActive(true);
+        router.replace("/admin");
+        return;
+      }
 
       try {
         await getMyShop(idToken);
