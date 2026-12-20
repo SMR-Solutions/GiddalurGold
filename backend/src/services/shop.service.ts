@@ -137,17 +137,23 @@ function slugifyShopName(shopName: string): string {
 
 async function generateUniqueSlug(
   client: PoolClient,
-  shopName: string
+  shopName: string,
+  excludeShopId?: string
 ): Promise<string> {
   const baseSlug = slugifyShopName(shopName);
   let candidate = baseSlug;
   let suffix = 2;
 
   while (true) {
-    const existing = await client.query<{ id: string }>(
-      "SELECT id FROM shops WHERE slug = $1",
-      [candidate]
-    );
+    const existing = excludeShopId
+      ? await client.query<{ id: string }>(
+          "SELECT id FROM shops WHERE slug = $1 AND id <> $2",
+          [candidate, excludeShopId]
+        )
+      : await client.query<{ id: string }>(
+          "SELECT id FROM shops WHERE slug = $1",
+          [candidate]
+        );
     if (!existing.rowCount || existing.rowCount === 0) {
       return candidate;
     }
@@ -318,6 +324,28 @@ export async function updateOwnerProfile(
   try {
     await client.query("BEGIN");
 
+    const currentShopRes = await client.query<ShopRecord>(
+      "SELECT * FROM shops WHERE id = $1 FOR UPDATE",
+      [shopId]
+    );
+    if (!currentShopRes.rowCount || currentShopRes.rowCount === 0) {
+      throw createHttpError("Shop not found.", 404);
+    }
+    const currentShop = currentShopRes.rows[0];
+
+    let nextSlug: string | null = null;
+    if (nextShopName !== null) {
+      const baseSlug = slugifyShopName(nextShopName);
+      const escapedBase = baseSlug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const slugMatchesName =
+        currentShop.slug === baseSlug ||
+        new RegExp(`^${escapedBase}-\\d+$`).test(currentShop.slug);
+
+      if (!slugMatchesName || nextShopName !== currentShop.shop_name) {
+        nextSlug = await generateUniqueSlug(client, nextShopName, shopId);
+      }
+    }
+
     let updatedUser: UserRecord;
     if (nextOwnerName !== null) {
       const userRes = await client.query<UserRecord>(
@@ -339,19 +367,23 @@ export async function updateOwnerProfile(
     const shopRes = await client.query<ShopRecord>(
       `UPDATE shops
        SET shop_name = COALESCE($2, shop_name),
-           whatsapp_number = COALESCE($3, whatsapp_number),
-           address = COALESCE($4, address),
+           slug = COALESCE($3, slug),
+           whatsapp_number = COALESCE($4, whatsapp_number),
+           address = COALESCE($5, address),
            updated_at = NOW()
        WHERE id = $1
        RETURNING *`,
-      [shopId, nextShopName, nextWhatsapp, nextAddress]
+      [shopId, nextShopName, nextSlug, nextWhatsapp, nextAddress]
     );
 
     await client.query("COMMIT");
 
     const updatedShop = shopRes.rows[0];
     invalidateOwnerContextCache(updatedUser.firebase_uid);
-    invalidatePublicShopCachesBySlug(updatedShop.slug);
+    invalidatePublicShopCachesBySlug(currentShop.slug);
+    if (updatedShop.slug !== currentShop.slug) {
+      invalidatePublicShopCachesBySlug(updatedShop.slug);
+    }
 
     return {
       user: updatedUser,

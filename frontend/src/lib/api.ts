@@ -656,7 +656,7 @@ export async function updateOwnerProfile(
   });
 
   const data = await parseApiJson<ShopAccountData>(response);
-  invalidatePublicClientCache(data.shop.slug);
+  invalidatePublicClientCache(payload.shopName ? undefined : data.shop.slug);
   return data;
 }
 
