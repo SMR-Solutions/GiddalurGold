@@ -38,7 +38,7 @@ export async function generateMetadata({
 
   if (!showroom) {
     return {
-      title: "Jewellery Showroom — Giddalur Gold",
+      title: "Jewellery Showroom",
     };
   }
 
@@ -48,7 +48,7 @@ export async function generateMetadata({
     showroom.shop.updated_at
   );
   const title = `${showroom.shop.shop_name} — Digital Jewellery Showroom`;
-  const description = `Explore jewellery collections from ${showroom.shop.shop_name} (${showroom.shop.address}) on Giddalur Gold.`;
+  const description = `Explore jewellery collections from ${showroom.shop.shop_name} (${showroom.shop.address}) on Gold Showroom.`;
 
   return {
     title,
@@ -58,7 +58,7 @@ export async function generateMetadata({
       url: pageUrl,
       title,
       description,
-      siteName: "Giddalur Gold",
+      siteName: "Gold Showroom",
       images: ogImage
         ? [
             {

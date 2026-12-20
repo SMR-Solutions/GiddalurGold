@@ -39,7 +39,7 @@ export async function generateMetadata({
 
   if (!detail) {
     return {
-      title: "Jewellery Design — Giddalur Gold",
+      title: "Jewellery Design",
     };
   }
 
@@ -51,7 +51,7 @@ export async function generateMetadata({
   const title = `${detail.item.title} — ${detail.shop.shop_name}`;
   const description = detail.item.description
     ? `${detail.item.category_name} · ${detail.item.description}`
-    : `${detail.item.category_name} from ${detail.shop.shop_name} on Giddalur Gold.`;
+    : `${detail.item.category_name} from ${detail.shop.shop_name} on Gold Showroom.`;
 
   return {
     title,
@@ -61,7 +61,7 @@ export async function generateMetadata({
       url: pageUrl,
       title,
       description,
-      siteName: `${detail.shop.shop_name} · Giddalur Gold`,
+      siteName: `${detail.shop.shop_name} · Gold Showroom`,
       images: ogImage
         ? [{ url: ogImage, width: 800, height: 800, alt: detail.item.title }]
         : undefined,

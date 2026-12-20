@@ -19,26 +19,28 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
   title: {
-    default: "Giddalur Gold — Local Jewellery Showrooms & Today's Gold Rates",
-    template: "%s | Giddalur Gold",
+    default: "Gold Showroom — Digital Jewellery Showrooms & Today's Gold Rates",
+    template: "%s | Gold Showroom",
   },
   description:
-    "Giddalur Gold (Gid Gold) — Explore digital jewellery showrooms from local gold shops in Giddalur, check today's 24K gold and silver rates, save designs, and enquire on WhatsApp.",
-  applicationName: "Giddalur Gold",
+    "Gold Showroom (GoldShowroom) — Explore digital jewellery showrooms from local gold shops, check today's 24K gold and silver rates, save designs, and enquire on WhatsApp.",
+  applicationName: "Gold Showroom",
   keywords: [
-    "Giddalur Gold",
-    "Giddalur",
+    "Gold Showroom",
+    "GoldShowroom",
+    "gold showroom",
+    "goldshowroom",
+    "goldshowroom app",
+    "Gold Showroom app",
     "Gold",
-    "giddalur gold",
-    "giddalurgold",
-    "giddalurgold app",
-    "Giddalur Gold app",
-    "Gid Gold",
-    "Giddalur jewellery shops",
-    "Giddalur gold shops",
-    "today gold rate Giddalur",
-    "silver rate Giddalur",
+    "Showroom",
     "digital jewellery showroom",
+    "local jewellery shops",
+    "gold shops",
+    "today gold rate",
+    "24K gold rate today",
+    "silver rate today",
+    "jewellery designs",
   ],
   alternates: {
     canonical: "/",
@@ -46,25 +48,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: publicEnv.siteUrl,
-    siteName: "Giddalur Gold",
+    siteName: "Gold Showroom",
     locale: "en_IN",
-    title: "Giddalur Gold — Local Jewellery Showrooms & Today's Gold Rates",
+    title: "Gold Showroom — Digital Jewellery Showrooms & Today's Gold Rates",
     description:
-      "Discover jewellery designs from local gold shops in Giddalur, check today's live 24K gold and silver rates, and enquire directly via WhatsApp.",
+      "Discover jewellery designs from local gold shops, check today's live 24K gold and silver rates, and enquire directly via WhatsApp.",
     images: [
       {
         url: "/icons/icon-512x512.png",
         width: 512,
         height: 512,
-        alt: "Giddalur Gold",
+        alt: "Gold Showroom",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "Giddalur Gold — Local Jewellery Showrooms & Today's Gold Rates",
+    title: "Gold Showroom — Digital Jewellery Showrooms & Today's Gold Rates",
     description:
-      "Explore local gold shops in Giddalur, check today's gold & silver rates, and enquire via WhatsApp.",
+      "Explore local gold shops, check today's gold & silver rates, and enquire via WhatsApp on Gold Showroom.",
     images: ["/icons/icon-512x512.png"],
   },
   robots: {
@@ -93,7 +95,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Giddalur Gold",
+    title: "Gold Showroom",
     statusBarStyle: "black-translucent",
   },
 };

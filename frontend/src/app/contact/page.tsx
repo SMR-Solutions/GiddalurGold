@@ -3,13 +3,13 @@ import { InfoPageShell } from "@/components/InfoPageShell";
 import { publicEnv } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Contact Us — Giddalur Gold",
+  title: "Contact Us",
   description:
-    "Questions, account setup, feedback and support for Giddalur Gold.",
+    "Questions, account setup, feedback and support for Gold Showroom.",
 };
 
 const PREFILLED_WHATSAPP_MESSAGE =
-  "Hi! I would like to know more about Giddalur Gold or need help setting up my shop account.";
+  "Hi! I would like to know more about Gold Showroom or need help setting up my shop account.";
 
 export default function ContactPage() {
   const encodedMessage = encodeURIComponent(PREFILLED_WHATSAPP_MESSAGE);
@@ -20,7 +20,7 @@ export default function ContactPage() {
   return (
     <InfoPageShell
       title="Contact Us"
-      subtitle="Have a question about Giddalur Gold?"
+      subtitle="Have a question about Gold Showroom?"
     >
       <div className="space-y-6 text-sm leading-relaxed text-[#430a0f] sm:text-base">
         <p>

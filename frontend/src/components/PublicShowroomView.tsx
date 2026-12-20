@@ -99,14 +99,14 @@ export function PublicShowroomView({ slug }: { slug: string }) {
           >
             <Image
               src="/icons/brand-logo.png"
-              alt="Giddalur Gold"
+              alt="Gold Showroom"
               width={32}
               height={32}
               unoptimized
               className="h-8 w-8 shrink-0 object-contain"
             />
             <span className="font-display text-sm font-bold tracking-wide sm:text-lg gold-gradient-text">
-              Giddalur Gold
+              Gold Showroom
             </span>
           </Link>
 

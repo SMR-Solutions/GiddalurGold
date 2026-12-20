@@ -190,7 +190,7 @@ export function PublicItemDetailView({
     const url = getItemUrl(data);
     const text = [
       data.item.title,
-      `Check out "${data.item.title}" from ${data.shop.shop_name} on Giddalur Gold:`,
+      `Check out "${data.item.title}" from ${data.shop.shop_name} on Gold Showroom:`,
       url,
     ].join("\n");
     window.open(
@@ -217,7 +217,7 @@ export function PublicItemDetailView({
   const handleShareOthers = async () => {
     if (!data) return;
     const url = getItemUrl(data);
-    const shareText = `Check out "${data.item.title}" from ${data.shop.shop_name} on Giddalur Gold`;
+    const shareText = `Check out "${data.item.title}" from ${data.shop.shop_name} on Gold Showroom`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
@@ -258,14 +258,14 @@ export function PublicItemDetailView({
           >
             <Image
               src="/icons/brand-logo.png"
-              alt="Giddalur Gold"
+              alt="Gold Showroom"
               width={32}
               height={32}
               unoptimized
               className="h-8 w-8 shrink-0 object-contain"
             />
             <span className="font-display text-sm font-bold tracking-wide sm:text-lg gold-gradient-text">
-              Giddalur Gold
+              Gold Showroom
             </span>
           </Link>
 
@@ -802,7 +802,7 @@ export function PublicItemDetailView({
                   href={`mailto:?subject=${encodeURIComponent(
                     `${data.item.title} — ${data.shop.shop_name}`
                   )}&body=${encodeURIComponent(
-                    `Check out "${data.item.title}" on Giddalur Gold:\n${getItemUrl(
+                    `Check out "${data.item.title}" on Gold Showroom:\n${getItemUrl(
                       data
                     )}`
                   )}`}

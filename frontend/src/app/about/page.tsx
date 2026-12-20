@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { InfoPageShell } from "@/components/InfoPageShell";
 
 export const metadata: Metadata = {
-  title: "About Us — Giddalur Gold",
+  title: "About Us",
   description:
-    "Connecting local jewellers with customers through technology.",
+    "About Gold Showroom — Connecting local jewellers with customers through technology.",
 };
 
 export default function AboutPage() {
@@ -15,7 +15,7 @@ export default function AboutPage() {
     >
       <div className="space-y-5 text-sm leading-relaxed text-[#430a0f] sm:text-base">
         <p>
-          Giddalur Gold was built by a software engineer with a passion for
+          Gold Showroom was built by a software engineer with a passion for
           solving real-world problems and helping local businesses grow through
           technology.
         </p>

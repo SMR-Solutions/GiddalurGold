@@ -74,14 +74,14 @@ export default function SavedItemsPage() {
           <Link href="/" className="inline-flex items-center gap-2.5">
             <Image
               src="/icons/brand-logo.png"
-              alt="Giddalur Gold"
+              alt="Gold Showroom"
               width={32}
               height={32}
               unoptimized
               className="h-8 w-8 object-contain"
             />
             <span className="font-display text-base font-bold tracking-wide sm:text-lg gold-gradient-text">
-              Giddalur Gold
+              Gold Showroom
             </span>
           </Link>
 

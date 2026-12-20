@@ -4,9 +4,9 @@ import Link from "next/link";
 import { JoinShopForm } from "@/components/JoinShopForm";
 
 export const metadata: Metadata = {
-  title: "Join Giddalur Gold — Register Your Jewellery Shop",
+  title: "Join Gold Showroom — Register Your Jewellery Shop",
   description:
-    "Create your jewellery shop digital showroom on Giddalur Gold using Google Sign-In.",
+    "Create your jewellery shop digital showroom on Gold Showroom using Google Sign-In.",
 };
 
 export default function JoinPage() {
@@ -20,14 +20,14 @@ export default function JoinPage() {
           >
             <Image
               src="/icons/brand-logo.png"
-              alt="Giddalur Gold"
+              alt="Gold Showroom"
               width={34}
               height={34}
               unoptimized
               className="h-8 w-8 object-contain"
             />
             <span className="font-display text-lg font-bold tracking-wide gold-gradient-text">
-              Giddalur Gold
+              Gold Showroom
             </span>
           </Link>
 

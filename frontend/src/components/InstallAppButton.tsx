@@ -134,7 +134,7 @@ export function InstallAppButton() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#eab949]">
-                  Install Giddalur Gold
+                  Install Gold Showroom
                 </p>
                 <h2
                   id="install-guide-title"
@@ -165,7 +165,7 @@ export function InstallAppButton() {
                 </li>
                 <li>
                   3. Tap <strong className="text-white">Add</strong> to install
-                  Giddalur Gold.
+                  Gold Showroom.
                 </li>
               </ol>
             ) : (

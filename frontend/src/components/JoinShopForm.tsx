@@ -147,7 +147,7 @@ export function JoinShopForm() {
           </svg>
         </div>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-white">
-          Join Giddalur Gold
+          Join Gold Showroom
         </h1>
         <p className="mt-1 text-sm text-stone-400">
           Bring your jewellery shop online.

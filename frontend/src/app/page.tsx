@@ -10,16 +10,21 @@ import { publicEnv } from "@/lib/env";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Giddalur Gold",
-  alternateName: ["Gid Gold", "giddalurgold", "Giddalur Gold App"],
+  name: "Gold Showroom",
+  alternateName: [
+    "GoldShowroom",
+    "goldshowroom",
+    "Gold Showroom App",
+    "goldshowroom app",
+  ],
   url: publicEnv.siteUrl,
   applicationCategory: "ShoppingApplication",
   operatingSystem: "All",
   description:
-    "Explore digital jewellery showrooms from local gold shops in Giddalur, check today's 24K gold and silver rates, save your favourite jewellery designs, and enquire on WhatsApp.",
+    "Explore digital jewellery showrooms from local gold shops, check today's 24K gold and silver rates, save your favourite jewellery designs, and enquire on WhatsApp.",
   areaServed: {
-    "@type": "City",
-    name: "Giddalur",
+    "@type": "Country",
+    name: "India",
   },
 };
 
@@ -60,7 +65,7 @@ export default function Home() {
             <div className="relative h-20 w-20 shrink-0 sm:h-24 sm:w-24">
               <Image
                 src="/icons/brand-logo.png"
-                alt="Giddalur Gold app icon"
+                alt="Gold Showroom app icon"
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 80px, 96px"
@@ -76,18 +81,11 @@ export default function Home() {
 
             <div className="text-left">
               <h1 className="font-display text-3xl font-bold leading-[1.02] tracking-tight sm:text-5xl gold-gradient-text drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-                Giddalur
-                <span className="block">Gold</span>
+                Gold
+                <span className="block">Showroom</span>
               </h1>
             </div>
           </div>
-
-          {/* Tagline */}
-          <p className="mt-3.5 flex items-center justify-center gap-2.5 text-xs font-medium tracking-wide text-[#f6dd9c] sm:text-sm">
-            <span className="h-[1px] w-5 bg-[#e6b650]/70 sm:w-8" aria-hidden="true" />
-            <span>Together for a Golden Community</span>
-            <span className="h-[1px] w-5 bg-[#e6b650]/70 sm:w-8" aria-hidden="true" />
-          </p>
         </header>
 
         {/* Live Date + Today's Rates */}

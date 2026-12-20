@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { InfoPageShell } from "@/components/InfoPageShell";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions — Giddalur Gold",
+  title: "Terms & Conditions",
   description:
-    "Terms and conditions for customers and shop owners using Giddalur Gold.",
+    "Terms and conditions for customers and shop owners using Gold Showroom.",
 };
 
 const CUSTOMER_TERMS = [
-  "Giddalur Gold is a platform for exploring jewellery designs and contacting local jewellery shops.",
+  "Gold Showroom is a platform for exploring jewellery designs and contacting local jewellery shops.",
   "We do not directly sell jewellery or accept payments for jewellery purchases.",
   "Product availability, weight, purity, prices and other details must be confirmed with the respective shop owner.",
   "All purchases and payments are handled directly between the customer and the jewellery shop.",
@@ -63,7 +63,7 @@ export default function TermsPage() {
   return (
     <InfoPageShell
       title="Terms & Conditions"
-      subtitle="By using Giddalur Gold, you agree to the following:"
+      subtitle="By using Gold Showroom, you agree to the following:"
     >
       <div className="space-y-6">
         <TermsSection heading="For customers" items={CUSTOMER_TERMS} />

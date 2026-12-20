@@ -474,14 +474,14 @@ export function OwnerShell({ children }: OwnerShellProps) {
             >
               <Image
                 src="/icons/brand-logo.png"
-                alt="Giddalur Gold"
+                alt="Gold Showroom"
                 width={34}
                 height={34}
                 unoptimized
                 className="h-8 w-8 object-contain"
               />
               <span className="font-display text-lg font-bold tracking-wide sm:text-xl gold-gradient-text">
-                Giddalur Gold
+                Gold Showroom
               </span>
             </button>
           ) : (
@@ -491,14 +491,14 @@ export function OwnerShell({ children }: OwnerShellProps) {
             >
               <Image
                 src="/icons/brand-logo.png"
-                alt="Giddalur Gold"
+                alt="Gold Showroom"
                 width={34}
                 height={34}
                 unoptimized
                 className="h-8 w-8 object-contain"
               />
               <span className="font-display text-lg font-bold tracking-wide sm:text-xl gold-gradient-text">
-                Giddalur Gold
+                Gold Showroom
               </span>
             </Link>
           )}

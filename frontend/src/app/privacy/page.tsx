@@ -3,8 +3,8 @@ import Link from "next/link";
 import { InfoPageShell } from "@/components/InfoPageShell";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Giddalur Gold",
-  description: "How Giddalur Gold handles customer and shop owner information.",
+  title: "Privacy Policy",
+  description: "How Gold Showroom handles customer and shop owner information.",
 };
 
 const PRIVACY_ITEMS = [

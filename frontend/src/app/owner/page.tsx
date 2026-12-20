@@ -15,7 +15,7 @@ export default function OwnerDashboardPage() {
   ) => {
     setStatusMessage(null);
     const fullUrl = `${window.location.origin}/shop/${slug}`;
-    const statusText = `${shopName} — Explore our latest jewellery designs on Giddalur Gold:\n${fullUrl}`;
+    const statusText = `${shopName} — Explore our latest jewellery designs on Gold Showroom:\n${fullUrl}`;
     const cleanPhone = whatsappNumber.replace(/\D/g, "");
     const whatsappUrl = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(statusText)}`

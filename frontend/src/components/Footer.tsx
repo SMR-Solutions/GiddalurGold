@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="relative z-10 mt-10 w-full border-t border-[#e0ac43]/25 bg-[#1b0104]/75">
       <div className="mx-auto max-w-4xl px-4 py-9 text-center sm:px-8 sm:py-11">
         <h2 className="font-display text-xl font-bold tracking-wide text-[#eab949] sm:text-2xl">
-          Giddalur GOLD
+          Gold Showroom
         </h2>
 
         <p className="mt-3 text-sm font-bold text-[#fff3d1] sm:text-base">
@@ -52,7 +52,7 @@ export function Footer() {
         </nav>
 
         <p className="mt-4 text-xs text-[#e8d2a0]/75">
-          &copy; 2026 Giddalur Gold. All rights reserved.
+          &copy; 2026 Gold Showroom. All rights reserved.
         </p>
 
         <FooterOwnerAction />

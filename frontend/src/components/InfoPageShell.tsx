@@ -25,14 +25,14 @@ export function InfoPageShell({
           >
             <Image
               src="/icons/brand-logo.png"
-              alt="Giddalur Gold"
+              alt="Gold Showroom"
               width={36}
               height={36}
               unoptimized
               className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
             />
             <span className="font-display text-sm font-bold tracking-wide sm:text-xl gold-gradient-text">
-              Giddalur Gold
+              Gold Showroom
             </span>
           </Link>
 
