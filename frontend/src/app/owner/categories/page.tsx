@@ -326,27 +326,29 @@ function CategoriesContent({ account, getIdToken }: OwnerShellContext) {
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/40 bg-red-950/60 px-4 py-3 text-sm font-medium text-red-100"
         >
           <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setLoading(true);
-              setError(null);
-              getIdToken()
-                .then((token) => getOwnerCategories(token))
-                .then((data) => setCategories(data))
-                .catch((err) =>
-                  setError(
-                    err instanceof Error
-                      ? err.message
-                      : "Failed to load categories."
+          {!createOpen && !editingCategory && (
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                setError(null);
+                getIdToken()
+                  .then((token) => getOwnerCategories(token))
+                  .then((data) => setCategories(data))
+                  .catch((err) =>
+                    setError(
+                      err instanceof Error
+                        ? err.message
+                        : "Failed to load categories."
+                    )
                   )
-                )
-                .finally(() => setLoading(false));
-            }}
-            className="cursor-pointer rounded-lg border border-red-300/40 bg-red-900/60 px-3 py-1 text-xs font-bold text-white hover:bg-red-800/70"
-          >
-            Retry
-          </button>
+                  .finally(() => setLoading(false));
+              }}
+              className="cursor-pointer rounded-lg border border-red-300/40 bg-red-900/60 px-3 py-1 text-xs font-bold text-white hover:bg-red-800/70"
+            >
+              Retry
+            </button>
+          )}
         </div>
       )}
 

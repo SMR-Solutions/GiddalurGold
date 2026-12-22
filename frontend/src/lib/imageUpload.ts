@@ -1,4 +1,5 @@
 import {
+  RetryableUploadError,
   cleanupOwnerMedia,
   getOwnerImageKitAuth,
   uploadImageToImageKitWithProgress,
@@ -11,7 +12,12 @@ export const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
-const UPLOAD_CONCURRENCY_LIMIT = 3;
+const UPLOAD_CONCURRENCY_LIMIT = 2;
+const MAX_UPLOAD_RETRIES = 2;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
 
 export function validateImageFile(file: File): string | null {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
@@ -98,17 +104,44 @@ export async function uploadFilesToImageKitWithProgress(
       const idx = cursor;
       cursor += 1;
       const file = files[idx];
-      const sig = signatures[idx];
-      const uploaded = await uploadImageToImageKitWithProgress(
-        sig,
-        auth.publicKey,
-        file,
-        folder,
-        (loaded) => {
-          loadedPerFile[idx] = Math.min(loaded, file.size);
-          emitProgress();
+      let sig = signatures[idx];
+      let uploaded: { url: string; fileId: string } | null = null;
+
+      for (let attempt = 0; attempt <= MAX_UPLOAD_RETRIES; attempt += 1) {
+        try {
+          if (attempt > 0) {
+            loadedPerFile[idx] = 0;
+            emitProgress();
+            await sleep(500 * attempt);
+            const freshAuth = await getOwnerImageKitAuth(idToken, 1);
+            sig = freshAuth.signatures?.[0] ?? freshAuth;
+          }
+
+          uploaded = await uploadImageToImageKitWithProgress(
+            sig,
+            auth.publicKey,
+            file,
+            folder,
+            (loaded) => {
+              loadedPerFile[idx] = Math.min(loaded, file.size);
+              emitProgress();
+            }
+          );
+          break;
+        } catch (err) {
+          if (
+            !(err instanceof RetryableUploadError) ||
+            attempt === MAX_UPLOAD_RETRIES
+          ) {
+            throw err;
+          }
         }
-      );
+      }
+
+      if (!uploaded) {
+        throw new Error("Image upload failed. Please try again.");
+      }
+
       loadedPerFile[idx] = file.size;
       completedFiles += 1;
       results[idx] = uploaded;

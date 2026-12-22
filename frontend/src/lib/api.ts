@@ -555,17 +555,34 @@ export async function cleanupOwnerMedia(
   }).catch(() => undefined);
 }
 
-export function uploadImageToImageKitWithProgress(
+export class RetryableUploadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RetryableUploadError";
+  }
+}
+
+export async function uploadImageToImageKitWithProgress(
   sig: ImageKitSignature,
   publicKey: string,
   file: File,
   folder: string,
   onProgress?: (loadedBytes: number, totalBytes: number) => void
 ): Promise<{ url: string; fileId: string }> {
+  // Materialize content-URI File handles (Android/iOS photo pickers) into memory
+  // before starting XHR so OS backgrounding/picker cleanup doesn't break the read.
+  let uploadBlob: Blob = file;
+  try {
+    const buffer = await file.arrayBuffer();
+    uploadBlob = new Blob([buffer], { type: file.type || "image/jpeg" });
+  } catch {
+    uploadBlob = file;
+  }
+
   return new Promise((resolve, reject) => {
     const formData = new FormData();
-    formData.append("file", file);
-    formData.append("fileName", file.name);
+    formData.append("file", uploadBlob, file.name || "jewellery-image.jpg");
+    formData.append("fileName", file.name || "jewellery-image.jpg");
     formData.append("publicKey", publicKey);
     formData.append("signature", sig.signature);
     formData.append("expire", String(sig.expire));
@@ -597,25 +614,40 @@ export function uploadImageToImageKitWithProgress(
           });
           return;
         }
-        reject(
-          new Error(
-            payload.message ?? `Image upload failed with status ${xhr.status}`
-          )
-        );
+        const message =
+          payload.message ?? `Image upload failed with status ${xhr.status}`;
+        if (xhr.status === 429 || xhr.status >= 500) {
+          reject(new RetryableUploadError(message));
+          return;
+        }
+        reject(new Error(message));
       } catch {
-        reject(new Error(`Image upload failed with status ${xhr.status}`));
+        const message = `Image upload failed with status ${xhr.status}`;
+        if (xhr.status === 429 || xhr.status >= 500) {
+          reject(new RetryableUploadError(message));
+          return;
+        }
+        reject(new Error(message));
       }
     };
 
     xhr.onerror = () => {
-      reject(new Error("Network error while uploading image to ImageKit."));
+      reject(
+        new RetryableUploadError(
+          "Network error while uploading image to ImageKit."
+        )
+      );
     };
 
     xhr.ontimeout = () => {
-      reject(new Error("Image upload timed out. Please try again."));
+      reject(
+        new RetryableUploadError(
+          "Image upload timed out. Please check your connection and try again."
+        )
+      );
     };
 
-    xhr.timeout = 45_000;
+    xhr.timeout = 60_000;
     xhr.send(formData);
   });
 }
