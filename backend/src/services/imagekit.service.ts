@@ -116,3 +116,63 @@ export async function deleteImageKitFiles(fileIds: string[]): Promise<number> {
     (r) => r.status === "fulfilled" && (r.value.ok || r.value.status === 404)
   ).length;
 }
+
+/**
+ * Fallback server-side upload to ImageKit when direct mobile browser uploads
+ * are blocked by carrier/ISP/WebAPK network drops.
+ */
+export async function uploadImageToImageKitFromServer(input: {
+  buffer: Buffer;
+  mimeType: string;
+  fileName: string;
+  folder: string;
+}): Promise<{ url: string; fileId: string }> {
+  if (!env.imagekitPrivateKey) {
+    throw createHttpError(
+      "ImageKit media storage is not configured on the server.",
+      503
+    );
+  }
+
+  const formData = new FormData();
+  const safeBlob = new Blob([new Uint8Array(input.buffer)], {
+    type: input.mimeType
+  });
+  formData.append("file", safeBlob, input.fileName);
+  formData.append("fileName", input.fileName);
+  formData.append("folder", input.folder);
+  formData.append("useUniqueFileName", "true");
+
+  const authHeader = `Basic ${Buffer.from(`${env.imagekitPrivateKey}:`).toString("base64")}`;
+
+  const response = await fetch(
+    "https://upload.imagekit.io/api/v1/files/upload",
+    {
+      method: "POST",
+      headers: {
+        Authorization: authHeader
+      },
+      body: formData,
+      signal: AbortSignal.timeout(45_000)
+    }
+  );
+
+  const payload = (await response.json().catch(() => null)) as {
+    url?: string;
+    fileId?: string;
+    message?: string;
+  } | null;
+
+  if (!response.ok || !payload?.url) {
+    throw createHttpError(
+      payload?.message ??
+        `ImageKit upload failed with status ${response.status}.`,
+      response.status >= 400 && response.status < 500 ? 400 : 502
+    );
+  }
+
+  return {
+    url: payload.url,
+    fileId: payload.fileId ?? ""
+  };
+}

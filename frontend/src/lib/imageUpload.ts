@@ -3,6 +3,7 @@ import {
   cleanupOwnerMedia,
   getOwnerImageKitAuth,
   uploadImageToImageKitWithProgress,
+  uploadImageViaBackendWithProgress,
 } from "./api";
 
 export const ALLOWED_IMAGE_TYPES = new Set([
@@ -13,7 +14,7 @@ export const ALLOWED_IMAGE_TYPES = new Set([
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const UPLOAD_CONCURRENCY_LIMIT = 2;
-const MAX_UPLOAD_RETRIES = 2;
+const DIRECT_UPLOAD_RETRIES = 1;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -106,13 +107,14 @@ export async function uploadFilesToImageKitWithProgress(
       const file = files[idx];
       let sig = signatures[idx];
       let uploaded: { url: string; fileId: string } | null = null;
+      let directNetworkError: unknown = null;
 
-      for (let attempt = 0; attempt <= MAX_UPLOAD_RETRIES; attempt += 1) {
+      for (let attempt = 0; attempt <= DIRECT_UPLOAD_RETRIES; attempt += 1) {
         try {
           if (attempt > 0) {
             loadedPerFile[idx] = 0;
             emitProgress();
-            await sleep(500 * attempt);
+            await sleep(400);
             const freshAuth = await getOwnerImageKitAuth(idToken, 1);
             sig = freshAuth.signatures?.[0] ?? freshAuth;
           }
@@ -129,17 +131,30 @@ export async function uploadFilesToImageKitWithProgress(
           );
           break;
         } catch (err) {
-          if (
-            !(err instanceof RetryableUploadError) ||
-            attempt === MAX_UPLOAD_RETRIES
-          ) {
+          if (!(err instanceof RetryableUploadError)) {
             throw err;
           }
+          directNetworkError = err;
         }
       }
 
       if (!uploaded) {
-        throw new Error("Image upload failed. Please try again.");
+        // Fallback via backend relay when direct mobile connection to upload.imagekit.io drops
+        loadedPerFile[idx] = 0;
+        emitProgress();
+        try {
+          uploaded = await uploadImageViaBackendWithProgress(
+            idToken,
+            file,
+            folder,
+            (loaded) => {
+              loadedPerFile[idx] = Math.min(loaded, file.size);
+              emitProgress();
+            }
+          );
+        } catch (fallbackErr) {
+          throw fallbackErr ?? directNetworkError;
+        }
       }
 
       loadedPerFile[idx] = file.size;

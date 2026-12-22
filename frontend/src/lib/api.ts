@@ -652,6 +652,80 @@ export async function uploadImageToImageKitWithProgress(
   });
 }
 
+export async function uploadImageViaBackendWithProgress(
+  idToken: string,
+  file: File,
+  folder: string,
+  onProgress?: (loadedBytes: number, totalBytes: number) => void
+): Promise<{ url: string; fileId: string }> {
+  let uploadBlob: Blob = file;
+  try {
+    const buffer = await file.arrayBuffer();
+    uploadBlob = new Blob([buffer], { type: file.type || "image/jpeg" });
+  } catch {
+    uploadBlob = file;
+  }
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${publicEnv.apiBaseUrl}/owner/media/upload`, true);
+    xhr.setRequestHeader("Authorization", `Bearer ${idToken}`);
+    xhr.setRequestHeader("Content-Type", file.type || "image/jpeg");
+    xhr.setRequestHeader(
+      "X-File-Name",
+      encodeURIComponent(file.name || "jewellery-image.jpg")
+    );
+    xhr.setRequestHeader("X-Upload-Folder", folder);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(event.loaded, event.total);
+      }
+    };
+
+    xhr.onload = () => {
+      try {
+        const payload = JSON.parse(xhr.responseText || "{}") as {
+          success?: boolean;
+          data?: { url: string; fileId: string };
+          error?: { message?: string };
+        };
+        if (
+          xhr.status >= 200 &&
+          xhr.status < 300 &&
+          payload.success &&
+          payload.data?.url
+        ) {
+          onProgress?.(file.size, file.size);
+          resolve(payload.data);
+          return;
+        }
+        const message =
+          payload.error?.message ??
+          `Image upload failed with status ${xhr.status}`;
+        reject(new Error(message));
+      } catch {
+        reject(new Error(`Image upload failed with status ${xhr.status}`));
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(
+        new Error(
+          "Network error while uploading image. Please check your internet connection and try again."
+        )
+      );
+    };
+
+    xhr.ontimeout = () => {
+      reject(new Error("Image upload timed out. Please try again."));
+    };
+
+    xhr.timeout = 60_000;
+    xhr.send(uploadBlob);
+  });
+}
+
 export async function uploadImageToImageKit(
   auth: ImageKitAuthParams,
   file: File,

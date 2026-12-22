@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import {
   deleteOwnerCategory,
   getOwnerCategories,
@@ -13,7 +13,8 @@ import {
 } from "../controllers/item.controller";
 import {
   getOwnerImageKitAuth,
-  postOwnerMediaCleanup
+  postOwnerMediaCleanup,
+  postOwnerMediaUpload
 } from "../controllers/media.controller";
 import {
   patchOwnerProfile,
@@ -30,6 +31,14 @@ ownerRouter.use(requireAuth, requireShopOwner, (_req, res, next) => {
 });
 
 ownerRouter.get("/imagekit-auth", getOwnerImageKitAuth);
+ownerRouter.post(
+  "/media/upload",
+  express.raw({
+    type: ["image/jpeg", "image/png", "image/webp"],
+    limit: "6mb"
+  }),
+  postOwnerMediaUpload
+);
 ownerRouter.post("/media/cleanup", postOwnerMediaCleanup);
 ownerRouter.patch("/profile", patchOwnerProfile);
 ownerRouter.patch("/shop-photo", patchOwnerShopPhoto);
